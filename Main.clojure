@@ -1,0 +1,47 @@
+(ns sistema-notas.core
+  (:gen-class))
+
+(def limite-aprovacao 60)
+(def mensagem-excelente "Turma excelente!")
+(def mensagem-bom "Bom desempenho!")
+(def mensagem-ruim "É necessário melhorar!")
+
+(defn classificar-nota [nota]
+  (cond
+    (>= nota 90) "A"
+    (>= nota 80) "B"
+    (>= nota 70) "C"
+    (>= nota 60) "D"
+    :else "F"))
+
+(defn -main []
+  (print "Quantos alunos na turma? ")
+  (flush)
+  (let [qtd (Integer/parseInt (read-line))]
+    (loop [i 1
+           soma 0
+           aprovados 0]
+      (if (<= i qtd)
+        (do
+          (print (str "\nNome do aluno " i ": "))
+          (flush)
+          (let [nome (read-line)]
+            (print "Nota: ")
+            (flush)
+            (let [nota (Double/parseDouble (read-line))
+                  conceito (classificar-nota nota)
+                  novo-soma (+ soma nota)
+                  novo-aprovados (if (>= nota limite-aprovacao)
+                                   (inc aprovados)
+                                   aprovados)]
+              (println (str nome " - Conceito: " conceito))
+              (recur (inc i) novo-soma novo-aprovados))))
+        (let [media (/ soma qtd)]
+          (println (str "\nMédia da turma: " media))
+          (println (str "Aprovados: " aprovados))
+          (println (str "Desempenho geral: "
+                        (if (>= media 80)
+                          mensagem-excelente
+                          (if (>= media 60)
+                            mensagem-bom
+                            mensagem-ruim)))))))))
